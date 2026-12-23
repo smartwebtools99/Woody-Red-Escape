@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Woody Red Escape</title>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2b170c;color:#f6dfb4;font:600 16px Georgia,serif;user-select:none;gap:12px}
+h1{margin:0;font-size:26px}
+button,select{font:inherit;color:#3a1e0a;background:linear-gradient(#f0c98a,#c8914f);border:0;border-radius:8px;padding:8px 14px;box-shadow:0 3px 0 #7a4a20;cursor:pointer}
+#wrap{--s:min(92vw,62vh,480px);width:var(--s);height:var(--s);padding:10px;border-radius:14px;background:linear-gradient(135deg,#8a5229,#5a3015);position:relative}
+#board{position:relative;width:100%;height:100%;background:#3b200f;box-shadow:inset 0 4px 12px #000a;touch-action:none}
+#exit{position:absolute;right:0;top:calc(10px + (100% - 20px)/3);width:10px;height:calc((100% - 20px)/6);background:#f5c451}
+.b{position:absolute;box-sizing:border-box;border:2px solid #0000;background-clip:padding-box;border-radius:10px;cursor:grab;
+ box-shadow:inset 0 3px 2px #fff6,inset 0 -5px 4px #0006;
+ background-image:repeating-linear-gradient(var(--a),#0000 0 7px,#00000022 8px 9px,#0000 10px 17px,#fff2 18px 19px),linear-gradient(var(--a),var(--c1),var(--c2))}
+.hint{filter:brightness(1.5) drop-shadow(0 0 8px #ffe27a)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style></head><body>
+<h1>Woody Red Escape</h1>
+<div class="row"><select id="diff"><option value="0">Easy</option><option value="1">Medium</option><option value="2">Hard</option></select><span id="info"></span></div>
+<div id="wrap"><div id="board"></div><div id="exit"></div></div>
+<div id="msg">Blue blocks ko khiskao, red block ko daayein bahar nikaalo.</div>
+<div class="row"><button id="undo">Undo</button><button id="reset">Restart</button><button id="hint">Hint (ad)</button><button id="next" hidden>Next level</button></div>
+<script>
+let seed=1;const rnd=n=>{seed=(seed*16807)%2147483647;return seed%n};
+const key=p=>p.join('');
+function moves(P,p){const g=Array(36).fill(0);P.forEach((b,i)=>{for(let k=0;k<b.len;k++)g[b.h?b.fix*6+p[i]+k:(p[i]+k)*6+b.fix]=1});
+ const out=[];P.forEach((b,i)=>{const at=x=>g[b.h?b.fix*6+x:x*6+b.fix];
+ for(let x=p[i]-1;x>=0&&!at(x);x--){const q=p.slice();q[i]=x;out.push(q)}
+ for(let x=p[i]+1;x+b.len<=6&&!at(x+b.len-1);x++){const q=p.slice();q[i]=x;out.push(q)}});return out}
+function explore(P,start){const seen=new Map([[key(start),start]]),q=[start];for(let h=0;h<q.length&&q.length<30000;h++)for(const n of moves(P,q[h])){const k=key(n);if(!seen.has(k)){seen.set(k,n);q.push(n)}}return q}
+function solveDist(P,states){const d=new Map(),q=states.filter(s=>s[0]==4);q.forEach(s=>d.set(key(s),0));for(let h=0;h<q.length;h++){const c=d.get(key(q[h]));for(const n of moves(P,q[h])){const k=key(n);if(!d.has(k)){d.set(k,c+1);q.push(n)}}}return{d,q}}
+function randomBoard(count){const P=[{h:1,fix:2,len:2}],p=[0],g=Array(36).fill(0);g[12]=g[13]=1;
+ for(let t=0;t<200&&P.length<count;t++){const h=rnd(2),len=rnd(4)?2:3,fix=rnd(6),x=rnd(7-len);if(h&&fix==2)continue;
+  const cells=[...Array(len)].map((_,k)=>h?fix*6+x+k:(x+k)*6+fix);if(cells.some(c=>g[c]))continue;cells.forEach(c=>g[c]=1);P.push({h,fix,len});p.push(x)}return{P,p}}
+function makeLevel(diff,n){seed=1000+diff*997+n*7919;const lo=[4,8,13][diff]+Math.floor(n/17),hi=lo+3;let best;
+ for(let t=0;t<60;t++){const{P,p}=randomBoard([8,11,12][diff]+rnd(2));const{d,q}=solveDist(P,explore(P,p));if(!q.length)continue;
+  const max=d.get(key(q[q.length-1])),want=Math.min(max,lo+rnd(hi-lo+1));
+  const s=q.find(s=>d.get(key(s))==want);const L={P,start:s,d,par:want};if(!best||want>best.par)best=L;if(want>=lo)return L}return best}
+const $=id=>document.getElementById(id),board=$('board');let L,pos,hist,level=0,diff=0,won,stars=0,sdk=null,ac;
+(async()=>{try{await CrazyGames.SDK.init();sdk=CrazyGames.SDK;sdk.game.gameplayStart()}catch(e){}})();
+function ad(type,done){if(!sdk)return done();let muted;sdk.ad.requestAd(type,{adStarted:()=>{muted=1;ac&&ac.suspend()},adFinished:()=>{ac&&ac.resume();done()},adError:()=>{ac&&ac.resume();if(type=='midgame')done();else $('msg').textContent='Ad abhi available nahin hai.'}})}
+function tone(f,t=0,d=.25,v=.12){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function place(el,b,x){const r=b.h?b.fix:x,c=b.h?x:b.fix;el.style.left=c*100/6+'%';el.style.top=r*100/6+'%'}
+function draw(){board.innerHTML='';L.P.forEach((b,i)=>{const e=document.createElement('div');e.className='b';
+ e.style.width=(b.h?b.len:1)*100/6+'%';e.style.height=(b.h?1:b.len)*100/6+'%';
+ e.style.setProperty('--a',b.h?'178deg':'92deg');e.style.setProperty('--c1',i?'#4f8fc4':'#d9533a');e.style.setProperty('--c2',i?'#245684':'#8f2414');
+ place(e,b,pos[i]);e.onpointerdown=ev=>drag(ev,e,i);board.appendChild(e)});info()}
+function info(){$('info').textContent=`Level ${level+1}/50  Moves ${hist.length} (best ${L.par})  ★ ${stars}`}
+function drag(ev,e,i){if(won)return;ev.preventDefault();e.setPointerCapture(ev.pointerId);const b=L.P[i],cell=board.clientWidth/6,from=b.h?ev.clientX:ev.clientY,x0=pos[i];
+ const legal=moves(L.P,pos).filter(q=>q[i]!=x0).map(q=>q[i]).concat(x0),min=Math.min(...legal),max=Math.max(...legal);let x=x0;
+ e.onpointermove=m=>{x=Math.max(min,Math.min(max,x0+((b.h?m.clientX:m.clientY)-from)/cell));place(e,b,x)};
+ e.onpointerup=e.onpointercancel=()=>{e.onpointermove=e.onpointerup=e.onpointercancel=null;const s=Math.round(x);place(e,b,s);
+  if(s!=x0){hist.push(pos.slice());pos[i]=s;tone(180,0,.09,.25);document.querySelectorAll('.hint').forEach(h=>h.classList.remove('hint'));info();if(pos[0]==4)win()}}}
+function win(){won=1;const got=hist.length<=L.par?3:hist.length<=L.par+4?2:1;stars+=got;info();
+ const r=board.firstChild;r.style.transition='left .6s';r.style.left='110%';[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.5));
+ $('msg').textContent='Shabaash! '+'★'.repeat(got);$('next').hidden=false}
+function load(){won=0;$('next').hidden=true;$('msg').textContent='Level ban raha hai…';setTimeout(()=>{L=makeLevel(diff,level);pos=L.start.slice();hist=[];draw();$('msg').textContent='Blue blocks ko khiskao, red block ko daayein bahar nikaalo.'},20)}
+$('undo').onclick=()=>{if(!won&&hist.length){pos=hist.pop();draw()}};
+$('reset').onclick=()=>{if(!L)return;won=0;$('next').hidden=true;pos=L.start.slice();hist=[];draw()};
+$('hint').onclick=()=>{if(won||!L)return;ad('rewarded',()=>{const best=moves(L.P,pos).find(q=>L.d.get(key(q))<L.d.get(key(pos)));if(!best)return;const i=best.findIndex((v,k)=>v!=pos[k]),b=L.P[i];
+ board.children[i].classList.add('hint');$('msg').textContent='Chamakte block ko '+(best[i]>pos[i]?(b.h?'daayein':'neeche'):(b.h?'baayein':'upar'))+' khiskao ('+Math.abs(best[i]-pos[i])+' khaane).'})};
+$('next').onclick=()=>{level=(level+1)%50;ad('midgame',load)};
+$('diff').onchange=e=>{diff=+e.target.value;level=0;load()};
+load();
+</script></body></html>
