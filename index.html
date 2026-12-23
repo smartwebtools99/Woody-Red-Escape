@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Woody Red Escape</title><script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{height:100vh;height:100dvh;overflow:hidden;background:#3b2414;color:#ffe9c4;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#b{position:relative;width:min(94vw,66vh,480px);aspect-ratio:1;background:#6b4226;border:6px solid #24150a;border-radius:10px;touch-action:none}
+#exit{position:absolute;right:-6px;top:33.33%;width:6px;height:16.66%;background:#ffd24a}
+.p{position:absolute;border:2px solid #5a3310;border-radius:9px;background:repeating-linear-gradient(8deg,#d9a35f 0 7px,#c98f4c 7px 11px);box-shadow:inset 0 3px #fff5,inset 0 -5px #0004;display:flex;align-items:center;justify-content:center;font-size:24px;color:#5a3310;cursor:grab}
+.p.r{background:linear-gradient(#ff5a47,#b8160c);color:#fff}
+.p.h{outline:4px solid #5f5;z-index:2}
+button{background:#8a5a30;color:#fff;border:2px solid #ffd27a;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px}
+#ov{position:fixed;inset:0;background:#3b2414f5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
+.cf{position:fixed;top:-12px;width:9px;height:14px;z-index:9;pointer-events:none;animation:f 1.8s ease-in forwards}
+@keyframes f{to{transform:translateY(105vh) rotate(720deg)}}
+#grid{display:grid;grid-template-columns:repeat(5,54px);gap:6px;overflow:auto;max-height:55%}
+</style></head><body>
+<div id="info"></div><div id="b"><div id="exit"></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 6px"><button id="m">☰ Levels</button> <button id="u">↩ Undo</button> <button id="re">⟳ Restart</button> <button id="hi">💡 Hint (ad)</button> <button id="sn">🔊</button></div>
+<div id="ov"></div>
+<script>
+const L=[[["...E.....EGGAA.F.....FDD..CCCH..BBBH",3],["EHH...E...C.EAA.CD.....D...B.FGG.B.F",3],["...FEE...F..GAAD..G..DCC...BBB...HH.",3],["DGG...DE.FFF.EAA.B.E...B....HC....HC",3],["F...GGF..DD.AA.B.C.EEB.C....H.....H.",3],[".H..BB.H..CE.HAACEDF..C.DF.G..D..G..",3],[".BB....CCC..HAAD..HGGD..H...FFEE....",3],["F....CF..HHCFAA.BG....BGDDD.......EE",3],[".E..DD.EGGC.AA..C...B.FF..B.....B.HH",3],["E...BBE...GGAA...FHHH..F.CC...DD....",3],["......BBEE..AA.D..CCCD...GHH...GFFF.",3],["....EECCGG.H.DAA.H.D.....D..FFBB....",3],["DEE...DBB...AAF...G.F.CCGHHH..G.....",3],["FE...BFEH..BAAH..B.GC...DGC...D.....",3],["GGEE..BBCF..AACF.....F..HD....HD....",3],["....F.....F.AA..HBDD..HBEC....EC.GGG",3],["....DD.GGHHCAA.E.C.F.E...F....BB....",3],[".GG.....C...AAC....FEBB..FE....FHHDD",3],[".......CCHHFAAGE.FBBGED...G.D.......",4],["....HHBBB..EAAG..EFFG....CC......DD.",4],[".H..EE.HGBBBAAGCD..F.CD..F..D.......",4],["...HHH....DCAA..DCGG..EEB.....B...FF",4],["..CC......D.AA.ED.GH.E..GH.B..FFFB..",4],[".E.....E.CCC..AAG.....GDFF.HBD...HBD",4],["..........FCAAH.FC..HDDE..B..EGGB...",4],["....HH..DDGGAA..B...CCB.....EEFF....",4],[".G..EE.G.HFF.AAHD.....D.B...CCB.....",4],[".HHDD.EEGCF.AAGCF..B.C...B.....B....",4],["......B.EEH.BAAFH.G..FDDG.CC........",4],["DDEE....B.FFAAB.GH..B.GHC....HC.....",4],["..BBHH..E.DGAAE.DGC.....C.....C...FF",4],["........GGDDAABH.EFFBH.E..........CC",4],["....EE....DDAA..G...BBG...HHCC...FFF",4],["HH...C...GGCAA.FDC...FD.B...E.B...E.",5],["...EEG.HHHDG..AAD....CC.....FF....BB",5],["..........GGAA..BF....BFE.HH.FE.CCDD",5],["...BC.GGHBC.AAHB....E....FE....F.DDD",5],["..HHEE..CF.GAACFBG....B.D.....D.....",5],["....FF........AADBGCC.DBGE.....E..HH",5],["B.....B.CCGGBAA.D.EE..D...HHF.....F.",6],["....FF.....EAA..DE.H..DECH..BBCH..GG",6],["B.HH..B..DC..AADC..EFGG..EF.........",6],["...FFF...BHDAA.BHD....EE....GGCC....",6],["BBB.......GDAA..GD...HHD.E..CC.E.FFF",6],["..H.GG..H.F...AAF...E.BB..ECC.DDD...",6],["....EE.FFGGCAA..HC....H.....B..DDDB.",6],["G....HG..DDH...AAE...F.ECC.F.E...FBB",6],["...H.....HFF..AABE..CCBE.DD..G.....G",7],["...EFF...EGG...AAD.....D..CC.H..BBBH",7],["HGGDDDH...E...AAE...CCE....FBB...F..",7]],[["....JJ..FFGDAA.IGDBHEI..BHECCCKKE...",8],[".HDDGG.H..KCAA..KCJ...FFJ..IIBEEE..B",8],["HHGGD..IICDFAA.C.FEE.J.FKK.J.....JBB",8],["DH.FFFDH.JI.DAAJIGK.EECGK...C.....BB",8],["H....GHIBBEGJIAAEGJFFFDD...KKKCCC...",8],["..D..E..D.HEGCAAHEGC.III.JJJFF..BBKK",8],[".DBI...DBICC.AAIK.J.E.K.J.EHHFGGG..F",8],["C.FEDDCGFEH.JGAAHIJ....I.....KBB...K",8],["G.F.KKG.FDDDAAF.CJ....CJ.HHE.J.IIEBB",8],["..HHH.EE.DCGJAADCGJ...IIB...F.BKKKF.",8],["CCCFFF...EEEAA..DJBKK.DJBHGGGJBH..II",8],["K..BBBK.DDCCAAF...JJF.GG.HIIIE.H...E",8],[".IFFE..I..EJAA..EJHC..GGHC.BBKH..DDK",8],[".JJJKK..IFDDAAIFBHEEI.BH.G...C.G...C",8],["..IIDD..EEBBAAG.FJHHG.FJ...CCK.....K",8],[".BB.....DDJ..AAHJ.CCGH..E.GIIIEKK.FF",8],["..GFF...GI.EAACI.EJJCHHH..DDKK.BB...",8],["..H.DDFFH...BAAJC.B..JC.BEEGG.KK..II",9],["CEEE.BC...KBAAD.KBGGD.K.FJJ...FIIHH.",9],["....F.B...FJBAA.IJC.HHI.CGGEI.CKKEDD",9],["HEEEKFH.GGKFB.AAIFB..CI.B..CDD...CJJ",9],[".JJEC....EC..AAH..KKDHIIF.DBBBFGG...",9],["FGG..IFHHC.IAA.CD..EKKD..E.JD....JBB",9],["..DG..J.DGFFJAAG..K..HHHKBBCCIEE...I",9],["BDDCCGBEEFIGAA.FIK...FJK..HHJK......",9],["...GDDIIBG.FC.BAAFC.JJ.K...HHK.EEE..",9],["KHHFFCK.EEECAAGD....GD...IIJ.....JBB",9],["EE....C...BBC.AAIKJ..FIKJHDFI.JHDFGG",9],["JJIIK.....K.HAAG..HDDG..FB.CCCFBEEE.",9],[".KBBBI.K...IAA..DH....DHCJJEEEC.FFGG",9],[".E.....EIDB.AAIDB..CFDKKJCFGGHJ.F..H",9],["...GJJIIDG.K..DAAKBBBCCCHH..F..EEEF.",9],["DIIIJJD...H.AA..HF...CCF...BBKGGEE.K",9],[".G.E.J.G.ECJ.GAACJ..KBBBIIKFFF.DDDHH",9],["..BBFF..C.EEAAC....GC.IIKGJJJHKDD..H",9],["CIDFF.CIDKK.AA.JH....JH...BEGG..BE..",10],["..H.CC..H.EEAA..G..KIIGB.KFFJBDDD.JB",10],["JEECCHJ...KHIAA.KHIB.FFFIB..DD.B.GGG",10],[".D..EG.DCCEGAAJ..IK.JHHIK..FFF...BBB",10],[".GG.I.B..HI.BAAHI.EEK.CCDDK.JJFFF...",10],["..KJEEHHKJIC.FAAIC.FGGB...D.B...D.B.",10],["H.GGIIH.CCKF.AABKF...BDF.E..D..E..JJ",10],["E....BEHHDDBE.AAGBIFFKG.IJ.KG..J.CCC",10],["....GE...CGEKAACGJK.HH.JIBDFFFIBD...",11],["EEE..DH..GGDHAABJDCFFBJ.C.IKK...I...",11],["EHH...E.D...AAD.FCIII.FC..G.KKBBG.JJ",11],[".E.....EFF.KAAG.CKI.GJCHI.DJBHI.D.B.",11],["G.....GFFKBDGAAKBD.JHHBI.JCEEI..C...",12],[".CCII.....DD.AAJBH.EFJBH.EFGG.KKF...",13],[".IDDEJHI..EJHAAB..F.CBKKF.CG....CG..",13]],[["...FCCDD.FK.HAAFKIH.B.KIL.BJJGL.EEEG",14],["BHJJGGBH...C...AACKKF.L.IIF.LD..EEED",14],["ECBB.FEC...FAA..IKDDG.IKLLG.J..HHHJ.",14],["GGG.......EEAA.JL.FFFJLIKHHCCIK.BBDD",14],[".KKEEE..JBBBAAJD....LD.G.FLCCG.FIIHH",14],["LBBCKKLEECD.AAH.D.GGH.JJFFF.......II",14],["HHHKE...LKE.AAL.C.IBB.C.IJJ..DFFFGGD",14],["....HH.C..E.GCAAE.GIIIE.FFLDDKJJLBBK",14],["K.HHHCKBBBICAA.LICF..LEEF..JDDGG.J..",14],["DDJJ.HE.KKKHEAA..H.I..GG.IBBLLCC..FF",14],["..FGGGEEFD.K.AAD.K.CBBII.CHHL.JJ..L.",14],["KK.LCCIIILG...AAG...B.G.H.BFFEHDDJJE",14],["JJCCCK..D..KAAD.F.BBB.F.HIEELLHI.GGG",14],["..J.HH.FJEEE.FAAKDIBGGKDIB.LCD...LC.",14],["CEEKKKCGGHHHAAF.....F.B.DDD.BL.IIJJL",14],["....BB....DJGAA.DJGKKIIJLEFFCCLE..HH",14],[".EII..JE..CCJAALG.H.DLGKH.DFFK..DBBK",14],["..EEHHJJL...AALG..DKLGIIDKCCBFDK..BF",14],["L...HIL...HIEJAAHCEJDDDCGG.BFF...BKK",14],["DDEEBI.JGGBILJ.AAILJ.CCCFF.H.....HKK",14],["JJJ.D.KKCCD.H.AADFH.L..F..LEGG.BBEII",14],[".IIE.J.GGE.J.AAK..LCCKFFL.DHHHBBD...",15],["BBBFG.LLIFG.AAI...HHIJJJ.EDDDC.EKK.C",15],["II..L.GJEEL.GJAAL.BBK....FKHHC.FDDDC",15],["CC..HHBBB.GLAAF.GL..F..LK.EEJJKIIDDD",15],["EGGKKKEBBB..AAL.I..DL.IF.DCCCF.JJJHH",15],[".DGG...DL.IIAAL.ECB...ECBKK.J.HHFFJ.",15],["CJJIIBC..FFBCAA.KBHHD.K..LD.GG.LEEE.",15],["HH.KDJI..KDJI.AAD.GGF...E.FCCCE.BBLL",16],["....EE..C.B.AAC.B.KKLLB.FDIIGGFDHHJJ",16],[".JKKK..JE...AAE.I.BBGGI.LHHFDDLCCF..",16],["FCHH.BFC.KKBLCAAIBLGGJI....JDD...EEE",16],["CCC..BEILL.BEIAAFBGGHHF....KJJDD.K..",16],["IIIC..KKDCFFAAD..E.GDJJE.GBBL.HH..L.",16],["..EEDDIIHCC.AAHK..G.HKJJG.LLF.BBB.F.",16],["..CJJJKKCL.BHAALFBHGEEFD.G..FD.G..II",16],["..KCCCIIKL..GAALF.GJEEFDGJBBBDHH...D",16],["GGJJI.E.LLI.EAABI...FBKK..FCDD...CHH",16],["DJJGGGD..I..AA.I.E.HKKKE.HB.FCLLB.FC",17],["HEE.IJH.FCIJAAFC.J.LDDGG.L....BBBKK.",17],[".KKECC...EH...AAH.LLBBHJF..DDJF.GGII",17],["GEDLLHGED.CHG.AAC...J.FF..JIB.KK.IB.",17],["..CCCJG...IJG.AAILE.FKKLE.FHDDBBBH..",17],["GDDLLFG.BBIFAAEKIF.JEKI..JCCC.HH....",17],[".IILLK...B.KAA.B..FHDDGGFHJ..CEEJ..C",18],["C.KKJJCBFF.DCBAAHD.BEEHD...GLLII.G..",18],["EEDDCI...BCI.AABC...KJHH..KJFF.LLGG.",18],[".EGGLB.EI.LBAAI.JBKKDDJ.F...HHF..CCC",18],["J..KEEJDDK..AAB...LLBIIG.HF..G.HFCCG",19],["..F.DDLLFGGB.C.AAB.CJJ.B..IHEEKKIH..",19]]],NAMES=['Easy','Medium','Hard'],$=i=>document.getElementById(i),B=$('b'),O=$('ov');
+let SDK=null,save=[1,1,1],d=0,l=1,P=[],hist=[],moves=0,busy=false,playing=false,drag=null,A;
+const store=()=>SDK?SDK.data:localStorage;
+const sdk=f=>{try{SDK&&f(SDK)}catch(e){}};
+const persist=()=>{try{store().setItem('wre',JSON.stringify(save))}catch(e){}};
+const play=on=>{if(on!==playing){playing=on;sdk(s=>on?s.game.gameplayStart():s.game.gameplayStop())}};
+let snd=true,coins=0;
+try{snd=localStorage.getItem('wre-snd')!=='off'}catch(e){}
+const muted=()=>{try{return !!SDK.game.settings.muteAudio}catch(e){return false}};
+function confetti(){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='cf';c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360},90%,60%);animation-delay:${Math.random()*.5}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),2500)}}
+function tone(fs){if(!snd||muted())return;try{A=A||new(window.AudioContext||window.webkitAudioContext)();A.resume();fs.forEach((f,i)=>{const t=A.currentTime+i*.09,o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.25)})}catch(e){}}
+function ad(type,done){
+ if(busy)return;
+ const no=()=>type==='midgame'?done():($('info').textContent='Ad not available');
+ if(!SDK)return no();
+ busy=true;play(false);
+ const end=ok=>{if(!busy)return;busy=false;A&&A.resume();ok?done():no();if(O.style.display!=='flex')play(true)};
+ try{SDK.ad.requestAd(type,{adStarted:()=>A&&A.suspend(),adFinished:()=>end(true),adError:()=>end(false)})}catch(e){end(false)}
+}
+function start(nd,nl){
+ d=nd;l=nl;hist=[];moves=0;drag=null;const s=L[d][l-1][0],m={};
+ [...s].forEach((c,i)=>c!=='.'&&(m[c]=m[c]||[]).push(i));
+ P=Object.keys(m).sort().map(k=>{const a=m[k],h=a[1]-a[0]===1,x=a[0]%6,y=a[0]/6|0;return{h,len:a.length,fix:h?y:x,pos:h?x:y}});
+ B.querySelectorAll('.p').forEach(e=>e.remove());
+ P.forEach((p,i)=>{const e=document.createElement('div');e.className='p'+(i?'':' r');e.textContent=p.h?'⟷':'↕';p.el=e;B.appendChild(e);
+  e.onpointerdown=ev=>{if(busy||drag)return;e.setPointerCapture(ev.pointerId);const[lo,hi]=range(i);drag={p,lo,hi,at:p.h?ev.clientX:ev.clientY,from:p.pos,now:p.pos}};
+  e.onpointermove=ev=>{if(!drag||drag.p!==p)return;const c=B.clientWidth/6;drag.now=Math.max(drag.lo,Math.min(drag.hi,drag.from+((p.h?ev.clientX:ev.clientY)-drag.at)/c));draw(p,drag.now)};
+  e.onpointerup=e.onpointercancel=()=>{if(!drag||drag.p!==p)return;const v=Math.round(drag.now),from=drag.from;drag=null;P.forEach(q=>q.el.classList.remove('h'));
+   if(v!==from){hist.push([p,from]);p.pos=v;moves++;tone([220])}draw(p,p.pos);info();if(P[0].pos===4)win()};
+  draw(p,p.pos)});
+ O.style.display='none';play(true);info();
+}
+function draw(p,v){const u=100/6,s=p.el.style;s.left=(p.h?v:p.fix)*u+'%';s.top=(p.h?p.fix:v)*u+'%';s.width=(p.h?p.len:1)*u+'%';s.height=(p.h?1:p.len)*u+'%'}
+const info=()=>$('info').textContent=`${NAMES[d]} · Level ${l}/50 · Moves ${moves} · 🪙 ${coins} · Best ${L[d][l-1][1]}`;
+function next(s){const g=Array(36).fill(0);P.forEach((p,i)=>{for(let k=0;k<p.len;k++)g[p.h?p.fix*6+s[i]+k:(s[i]+k)*6+p.fix]=1});
+ const out=[];P.forEach((p,i)=>{for(const q of[-1,1])for(let v=s[i]+q;v>=0&&v+p.len<=6;v+=q){const e=q<0?v:v+p.len-1;if(g[p.h?p.fix*6+e:e*6+p.fix])break;const n=s.slice();n[i]=v;out.push([n,i,v])}});return out}
+function range(i){const s=P.map(p=>p.pos),v=next(s).filter(n=>n[1]===i).map(n=>n[2]).concat(s[i]);return[Math.min(...v),Math.max(...v)]}
+function hint(){const s=P.map(p=>p.pos),seen=new Set([s.join('')]),q=[[s,null]];
+ for(let h=0;h<q.length;h++){const[c,first]=q[h];for(const[n,i,v]of next(c)){const k=n.join('');if(seen.has(k))continue;seen.add(k);const f=first||[i,v];
+  if(n[0]===4){const p=P[f[0]];P.forEach(x=>x.el.classList.remove('h'));p.el.classList.add('h');
+   $('info').textContent='Move the green block '+(p.h?(f[1]>p.pos?'right':'left'):(f[1]>p.pos?'down':'up'))+' '+Math.abs(f[1]-p.pos);return}q.push([n,f])}}}
+function screen(html,btns){play(false);O.innerHTML=html;O.style.display='flex';btns.forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;O.appendChild(b)})}
+function menu(n=d){screen('<h1>WOODY RED ESCAPE</h1><p>Slide the blocks and get the red one out.</p><div id="t"></div><div id="grid"></div>',[]);
+ NAMES.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(i===n?'▶ ':'')+t;b.onclick=()=>menu(i);$('t').appendChild(b)});
+ for(let i=1;i<=50;i++){const b=document.createElement('button');b.disabled=i>save[n];b.textContent=b.disabled?'🔒':i;b.onclick=()=>start(n,i);$('grid').appendChild(b)}}
+function win(){save[d]=Math.max(save[d],Math.min(50,l+1));persist();tone([523,659,784,1047]);sdk(s=>s.game.happytime());
+ const stars=moves<=L[d][l-1][1]?3:moves<=L[d][l-1][1]*1.5?2:1,prize=stars*10*(d+1),praise=['Well done!','Awesome!','Brilliant!','Great job!','Fantastic!'][Math.random()*5|0];
+ coins+=prize;try{store().setItem('wre-coins',coins)}catch(e){}confetti();info();const go=f=>()=>ad('midgame',f);
+ screen(`<h1>${praise}</h1><h1>${'⭐'.repeat(stars)}</h1><p>${moves} moves · +${prize} coins 🪙</p>`,[l<50?['Next Level ▶',go(()=>start(d,l+1))]:['All clear! 🏆',go(()=>menu())],['Levels',go(()=>menu())]])}
+const label=()=>$('sn').textContent=snd?'🔊 Sound On':'🔇 Sound Off';label();
+$('sn').onclick=()=>{snd=!snd;try{localStorage.setItem('wre-snd',snd?'on':'off')}catch(e){}label();tone([523])};
+$('m').onclick=()=>menu();$('re').onclick=()=>start(d,l);
+$('u').onclick=()=>{const h=hist.pop();if(h){h[0].pos=h[1];moves--;draw(h[0],h[1]);info()}};
+$('hi').onclick=()=>ad('rewarded',hint);
+(async()=>{try{const s=window.CrazyGames.SDK;await s.init();if(s.environment!=='disabled')SDK=s}catch(e){}
+ sdk(s=>s.game.loadingStart());try{save=JSON.parse(store().getItem('wre'))||save}catch(e){}
+ try{coins=+store().getItem('wre-coins')||0}catch(e){}
+ start(0,Math.min(save[0],50));sdk(s=>s.game.loadingStop())})();
+</script></body></html>
